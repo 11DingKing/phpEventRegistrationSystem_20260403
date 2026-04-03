@@ -1,0 +1,13 @@
+/*
+ * Tailwind CSS v3 工具类入口（纯 JS，无 native binding，Docker 友好）
+ * preflight 已禁用，避免与 Element Plus 冲突
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body {
+    @apply text-inherit;
+  }
+}

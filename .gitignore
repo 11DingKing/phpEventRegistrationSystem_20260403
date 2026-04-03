@@ -1,0 +1,55 @@
+# 依赖目录
+node_modules/
+vendor/
+
+# 构建产物
+dist/
+build/
+
+# 环境配置
+.env
+.env.local
+.env.*.local
+
+# 日志
+*.log
+logs/
+
+# 数据库
+*.sqlite
+*.sqlite3
+*.db
+
+# 上传文件
+backend/storage/uploads/*
+!backend/storage/uploads/.gitkeep
+
+# 缓存
+backend/storage/cache/*
+!backend/storage/cache/.gitkeep
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# 临时文件
+tmp/
+temp/
+*.tmp
+*.bak
+
+# PHP
+composer.lock
+
+# Node
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Docker
+.docker/

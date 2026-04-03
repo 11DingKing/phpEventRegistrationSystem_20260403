@@ -1,0 +1,54 @@
+services:
+  # 后端 PHP API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: activity-backend
+    restart: unless-stopped
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    environment:
+      - APP_ENV=production
+      - JWT_SECRET=${JWT_SECRET:-your-secret-key-please-change}
+      - APP_ENCRYPT_KEY=${APP_ENCRYPT_KEY:-}
+      - DB_PATH=/var/www/html/storage/database.sqlite
+      - CORS_ORIGINS=${CORS_ORIGINS:-*}
+      - WECHAT_NOTIFY_URL=${WECHAT_NOTIFY_URL:-}
+      - WECHAT_PAY_MOCK=${WECHAT_PAY_MOCK:-0}
+    volumes:
+      - ./backend/storage:/var/www/html/storage
+      - ./database-sqlite:/var/www/html/../database-sqlite
+    networks:
+      - activity-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/public/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # 前端管理后台
+  frontend:
+    build:
+      context: ./frontend-admin
+      dockerfile: Dockerfile
+    container_name: activity-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-8081}:80"
+    depends_on:
+      - backend
+    networks:
+      - activity-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  activity-network:
+    driver: bridge
+
+volumes:
+  backend-storage:
