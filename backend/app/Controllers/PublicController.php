@@ -15,6 +15,7 @@ use App\Models\WechatConfig;
 use App\Helpers\Response;
 use App\Helpers\FileCache;
 use App\Services\WechatPayService;
+use App\Services\MailService;
 
 class PublicController
 {
@@ -182,6 +183,18 @@ class PublicController
             $this->packageModel->incrementSoldCount($package['id']);
         }
         
+        // 发送报名成功邮件
+        try {
+            $mailService = new MailService();
+            if ($amount == 0) {
+                $mailService->sendPaymentSuccess($this->registrationModel, $registrationId);
+            } else {
+                $mailService->sendRegistrationSuccess($this->registrationModel, $registrationId);
+            }
+        } catch (\Exception $e) {
+            error_log("发送邮件失败: " . $e->getMessage());
+        }
+        
         Response::success([
             'order_no' => $orderNo,
             'amount' => $amount,
@@ -236,6 +249,15 @@ class PublicController
                 'MOCK_' . $orderNo . '_' . time()
             );
             $this->packageModel->incrementSoldCount($registration['package_id']);
+            
+            // 发送支付成功邮件
+            try {
+                $mailService = new MailService();
+                $mailService->sendPaymentSuccess($this->registrationModel, $registration['id']);
+            } catch (\Exception $e) {
+                error_log("发送邮件失败: " . $e->getMessage());
+            }
+            
             Response::success(['mock' => true], '模拟支付成功');
             return;
         }

@@ -9,6 +9,7 @@ namespace App\Controllers;
 use App\Models\Registration;
 use App\Helpers\Response;
 use App\Services\WechatPayService;
+use App\Services\MailService;
 
 class RegistrationController
 {
@@ -122,7 +123,22 @@ class RegistrationController
             }
         }
         
+        // 检查是否是取消或退款状态
+        $isCancelled = in_array($data['payment_status'], ['cancelled', 'refunded']);
+        $oldStatus = $registration['payment_status'];
+        
         $this->registrationModel->update($id, $updateData);
+        
+        // 如果是取消或退款，发送邮件通知
+        if ($isCancelled && !in_array($oldStatus, ['cancelled', 'refunded'])) {
+            try {
+                $mailService = new MailService();
+                $reason = $data['refund_reason'] ?? ($data['payment_status'] === 'refunded' ? '退款' : '取消报名');
+                $mailService->sendRegistrationCancelled($this->registrationModel, $id, $reason);
+            } catch (\Exception $e) {
+                error_log("发送取消邮件失败: " . $e->getMessage());
+            }
+        }
         
         Response::success(null, '状态更新成功');
     }
@@ -157,6 +173,17 @@ class RegistrationController
         ];
         
         $stats = $this->registrationModel->getStats(array_filter($filters, fn($v) => $v !== null && $v !== ''));
+        
+        Response::success($stats);
+    }
+    
+    /**
+     * 获取活动报名统计（供前台活动详情页使用）
+     * 返回报名人数、取消人数、当前剩余名额
+     */
+    public function activityStats(int $activityId): void
+    {
+        $stats = $this->registrationModel->getActivityStats($activityId);
         
         Response::success($stats);
     }

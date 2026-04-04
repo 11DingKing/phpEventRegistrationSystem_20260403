@@ -10,6 +10,7 @@ use App\Models\Registration;
 use App\Models\Package;
 use App\Models\WechatConfig;
 use App\Helpers\Response;
+use App\Services\MailService;
 
 class WechatPayController
 {
@@ -94,6 +95,14 @@ class WechatPayController
         
         // 增加套餐销量
         $this->packageModel->incrementSoldCount($registration['package_id']);
+        
+        // 发送支付成功邮件
+        try {
+            $mailService = new MailService();
+            $mailService->sendPaymentSuccess($this->registrationModel, $registration['id']);
+        } catch (\Exception $e) {
+            error_log("发送邮件失败: " . $e->getMessage());
+        }
         
         // 记录日志
         error_log("支付成功: 订单 {$orderNo}, 微信交易号 {$transactionId}");

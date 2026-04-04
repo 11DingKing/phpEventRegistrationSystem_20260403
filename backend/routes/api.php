@@ -58,6 +58,7 @@ return [
     // 报名记录
     'GET /api/registrations' => ['RegistrationController', 'index'],
     'GET /api/registrations/stats' => ['RegistrationController', 'stats'],
+    'GET /api/registrations/activity/{id}/stats' => ['RegistrationController', 'activityStats'],
     'POST /api/registrations/export' => ['RegistrationController', 'export'],
     'GET /api/registrations/{id}' => ['RegistrationController', 'show'],
     'PUT /api/registrations/{id}/status' => ['RegistrationController', 'updateStatus'],

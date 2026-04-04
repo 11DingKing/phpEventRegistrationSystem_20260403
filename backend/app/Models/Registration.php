@@ -241,12 +241,84 @@ class Registration extends BaseModel
         $stmt->execute($params);
         $amountStats = $stmt->fetch();
         
+        // 计算报名人数、取消人数
+        $statusArray = array_column($statusStats, 'count', 'payment_status');
+        $paidCount = (int)($statusArray['paid'] ?? 0);
+        $cancelledCount = (int)($statusArray['cancelled'] ?? 0);
+        $refundedCount = (int)($statusArray['refunded'] ?? 0);
+        
         return [
             'total' => $total,
-            'status_stats' => array_column($statusStats, 'count', 'payment_status'),
+            'paid_count' => $paidCount,
+            'cancelled_count' => $cancelledCount,
+            'refunded_count' => $refundedCount,
+            'status_stats' => $statusArray,
             'total_amount' => (float)$amountStats['total_amount'],
             'paid_amount' => (float)$amountStats['paid_amount'],
             'refund_amount' => (float)$amountStats['refund_amount'],
+        ];
+    }
+    
+    /**
+     * 获取活动报名统计（供前台活动详情页使用）
+     * 返回报名人数、取消人数、当前剩余名额
+     */
+    public function getActivityStats(int $activityId): array
+    {
+        // 获取活动的所有套餐
+        $packageModel = new \App\Models\Package();
+        $packages = $packageModel->getByActivityId($activityId);
+        
+        // 计算总库存和已售数量
+        $totalStock = 0;
+        $totalSold = 0;
+        $hasUnlimited = false;
+        
+        foreach ($packages as $package) {
+            if ($package['stock'] == -1) {
+                $hasUnlimited = true;
+            } else {
+                $totalStock += (int)$package['stock'];
+            }
+            $totalSold += (int)$package['sold_count'];
+        }
+        
+        // 计算剩余名额
+        if ($hasUnlimited) {
+            $remaining = -1; // 不限
+        } else {
+            $remaining = max(0, $totalStock - $totalSold);
+        }
+        
+        // 获取报名状态统计
+        $where = "activity_id = ?";
+        $params = [$activityId];
+        
+        // 各状态数量
+        $statusSql = "SELECT payment_status, COUNT(*) as count 
+                      FROM registrations WHERE {$where} 
+                      GROUP BY payment_status";
+        $stmt = $this->db->prepare($statusSql);
+        $stmt->execute($params);
+        $statusStats = $stmt->fetchAll();
+        
+        $statusArray = array_column($statusStats, 'count', 'payment_status');
+        
+        // 报名人数 = 已支付 + 待支付
+        $registrationCount = (int)($statusArray['paid'] ?? 0) + (int)($statusArray['pending'] ?? 0);
+        
+        // 取消人数 = 已取消 + 已退款
+        $cancelledCount = (int)($statusArray['cancelled'] ?? 0) + (int)($statusArray['refunded'] ?? 0);
+        
+        return [
+            'registration_count' => $registrationCount,
+            'paid_count' => (int)($statusArray['paid'] ?? 0),
+            'pending_count' => (int)($statusArray['pending'] ?? 0),
+            'cancelled_count' => $cancelledCount,
+            'remaining' => $remaining,
+            'total_stock' => $totalStock,
+            'total_sold' => $totalSold,
+            'has_unlimited' => $hasUnlimited,
         ];
     }
 }
