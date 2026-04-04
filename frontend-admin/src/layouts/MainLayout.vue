@@ -38,6 +38,7 @@
             <span>系统设置</span>
           </template>
           <el-menu-item index="/settings/wechat">微信配置</el-menu-item>
+          <el-menu-item index="/settings/mail">邮件配置</el-menu-item>
           <el-menu-item index="/settings/admins" v-if="authStore.isSuperAdmin">管理员</el-menu-item>
           <el-menu-item index="/settings/profile">个人设置</el-menu-item>
         </el-sub-menu>
