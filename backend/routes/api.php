@@ -69,6 +69,11 @@ return [
     'POST /api/wechat/config/test' => ['WechatConfigController', 'test'],
     'POST /api/wechat/config/cert' => ['WechatConfigController', 'uploadCert'],
     
+    // 邮件配置
+    'GET /api/mail/config' => ['MailConfigController', 'show'],
+    'PUT /api/mail/config' => ['MailConfigController', 'update'],
+    'POST /api/mail/config/test' => ['MailConfigController', 'test'],
+    
     // 文件上传
     'POST /api/upload/image' => ['UploadController', 'image'],
     'POST /api/upload/file' => ['UploadController', 'file'],

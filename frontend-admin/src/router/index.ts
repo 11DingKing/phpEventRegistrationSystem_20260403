@@ -94,6 +94,12 @@ const routes: RouteRecordRaw[] = [
             meta: { title: '微信配置' },
           },
           {
+            path: 'mail',
+            name: 'MailConfig',
+            component: () => import('@/views/settings/MailConfig.vue'),
+            meta: { title: '邮件配置' },
+          },
+          {
             path: 'admins',
             name: 'Admins',
             component: () => import('@/views/settings/Admins.vue'),

@@ -153,6 +153,25 @@ CREATE TABLE IF NOT EXISTS wechat_config (
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
+-- 邮件配置表
+CREATE TABLE IF NOT EXISTS mail_config (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    mail_driver VARCHAR(20) DEFAULT 'log',
+    smtp_host VARCHAR(255),
+    smtp_port INTEGER DEFAULT 25,
+    smtp_username VARCHAR(255),
+    smtp_password VARCHAR(255),
+    smtp_encryption VARCHAR(20),
+    mail_from_address VARCHAR(255),
+    mail_from_name VARCHAR(100),
+    status INTEGER DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 邮件配置初始化
+INSERT INTO mail_config (mail_driver, status) VALUES ('log', 1);
+
 -- 系统配置表
 CREATE TABLE IF NOT EXISTS system_config (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

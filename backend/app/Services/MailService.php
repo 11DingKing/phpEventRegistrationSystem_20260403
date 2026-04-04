@@ -101,7 +101,12 @@ class MailService
      */
     private function extractEmail(array $formData): ?string
     {
-        $emailFields = ['email', 'mail', '邮箱', '电子邮箱', 'contact_email'];
+        $emailFields = [
+            'email', 'mail', '邮箱', '电子邮箱', 'contact_email',
+            'e_mail', 'Email', 'MAIL', '联系邮箱', '报名邮箱',
+            'user_email', 'member_email', '申请人邮箱', '联系人邮箱'
+        ];
+        
         foreach ($emailFields as $field) {
             if (empty($formData[$field])) {
                 continue;
@@ -111,6 +116,17 @@ class MailService
                 return $email;
             }
         }
+        
+        // 如果没有找到明确的邮箱字段，尝试遍历所有字段查找邮箱格式的值
+        foreach ($formData as $key => $value) {
+            if (is_string($value)) {
+                $trimmed = trim($value);
+                if (filter_var($trimmed, FILTER_VALIDATE_EMAIL)) {
+                    return $trimmed;
+                }
+            }
+        }
+        
         return null;
     }
 
